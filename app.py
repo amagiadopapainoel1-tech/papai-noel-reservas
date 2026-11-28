@@ -66,7 +66,7 @@ def gerar_horarios(data_str):
     if not (datetime(2026, 12, 1) <= dt <= datetime(2026, 12, 23)):
         return []
 
-    inicio = dt.replace(hour=17, minute=0)
+    inicio = dt.replace(hour=19, minute=0)
     fim = dt.replace(hour=23, minute=45)
 
     horarios = []
@@ -137,7 +137,7 @@ Esperamos sua família com muito carinho! 🎄
                         filename=os.path.basename(caminho)
                     )
 
-        with smtplib.SMTP_SSL("smtpgmail.com", 465, timeout=10) as smtp:
+        with smtplib.SMTP_SSL("://gmail.com", 465, timeout=10) as smtp:
             smtp.login(EMAIL_REMETENTE, EMAIL_PASSWORD)
             smtp.send_message(msg)
     except Exception as e:
