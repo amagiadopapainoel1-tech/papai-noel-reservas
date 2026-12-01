@@ -30,7 +30,7 @@ def salvar_na_planilha(linha):
         return
     try:
         creds_dict = json.loads(GOOGLE_CREDENTIALS)
-        base_auth = "https://www." +googleapis.com/auth/"
+        base_auth = "https://www." +"googleapis.com/auth/"
         scopes = list((base_auth + "spreadsheets", base_auth + "drive"))
         creds = Credentials.from_service_account_info(creds_dict, scopes=scopes)
         client = gspread.authorize(creds)
