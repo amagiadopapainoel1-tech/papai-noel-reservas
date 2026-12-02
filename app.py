@@ -23,14 +23,14 @@ NOEL_FOTO_PATH = "static/capa_2026.jpg"
 
 VALOR_SESSAO = 50.00
 WHATSAPP_NOEL = "5541997565882"
-PIX_COPIA_COLA = "00020126360014br.gov.bcb.pix0114+5541997565882520400005303986540550.005802BR5912PAULO_DUARTE6008Curitiba610981550-31062140510PapaiNoel6304"
+PIX_COPIA_COLA = "00020126360014br.gov.bcb.pix0114+5541997565882520400005303986540550.005802BR5912PAULO_DUARTE6008Curitiba610981550-bc1qruqmcx20vwhv5dav2hlr4yg9n20kqz0fescezh"
 
 def salvar_na_planilha(linha):
     if not GOOGLE_CREDENTIALS or not SHEET_ID:
         return
     try:
         creds_dict = json.loads(GOOGLE_CREDENTIALS)
-        base_auth = "https://www." +"googleapis.com/auth/"
+        base_auth = "https://www." +"://googleapis.com"
         scopes = list((base_auth + "spreadsheets", base_auth + "drive"))
         creds = Credentials.from_service_account_info(creds_dict, scopes=scopes)
         client = gspread.authorize(creds)
@@ -68,7 +68,7 @@ DIAS_SEMANA = ("Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Dom
 
 def gerar_datas_2026():
     datas = list()
-    inicio = datetime(2026, 12, 1)
+    inicio = datetime(2026, 12, 5)
     fim = datetime(2026, 12, 23)
     atual = inicio
     while atual <= fim:
@@ -85,7 +85,7 @@ def gerar_horarios(data_str):
     except ValueError:
         return list()
 
-    if not (datetime(2026, 12, 1) <= dt <= datetime(2026, 12, 23)):
+    if not (datetime(2026, 12, 5) <= dt <= datetime(2026, 12, 23)):
         return list()
 
     inicio = dt.replace(hour=19, minute=0)
