@@ -27,14 +27,20 @@
         input, select, textarea { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-gold); background: #120606; color: #fff; font-size: 1rem; }
         input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); }
         .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+        .radio-group { display: flex; gap: 12px; margin-top: 8px; }
+        .radio-option { flex: 1; display: flex; align-items: center; gap: 8px; background: #120606; border: 1px solid var(--border-gold); padding: 12px; border-radius: 8px; cursor: pointer; color: #fff; font-weight: normal; margin-bottom: 0; }
+        .radio-option input[type="radio"] { width: auto; accent-color: var(--gold); cursor: pointer; }
+        @media (max-width: 520px) { 
+            .row { grid-template-columns: 1fr; } 
+            .radio-group { flex-direction: column; }
+        }
         .btn-submit { width: 100%; padding: 15px; background: linear-gradient(135deg, var(--gold), #c89b2b); color: #1a0808; font-weight: 800; font-size: 1.1rem; border: none; border-radius: 10px; cursor: pointer; margin-top: 10px; text-transform: uppercase; }
         .pix-box { background: #180808; border: 2px solid var(--gold); border-radius: 12px; padding: 20px; text-align: center; }
         .pix-box h2 { color: var(--gold); margin-bottom: 10px; }
         .resumo-reserva { background: #2b1111; padding: 12px; border-radius: 8px; margin: 14px 0; font-size: 0.95rem; text-align: left; }
         .qr-img { background: #fff; padding: 8px; border-radius: 10px; margin: 12px auto; width: 220px; height: 220px; object-fit: contain; display: block; }
         .btn-copy { background: #333; color: var(--gold-light); border: 1px solid var(--gold); padding: 11px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; margin-bottom: 14px; width: 100%; }
-        .btn-whats { display: block; background: #25D366; color: #fff; text-decoration: none; font-weight: 800; padding: 14px; border-radius: 10px; font-size: 1.05rem; margin-top: 10px; }
+        .btn-whats { display: block; background: #25D366; color: #fff; text-decoration: none; font-weight: 800; padding: 14px; border-radius: 10px; font-size: 1.05rem; margin-top: 10px; text-align: center; }
         .footer { text-align: center; font-size: 0.8rem; color: #aaa; padding: 16px; border-top: 1px solid rgba(255,255,255,0.08); }
     </style>
 </head>
@@ -59,9 +65,9 @@
                     <p><strong>Valor:</strong> R$ 50,00</p>
                 </div>
                 <img class="qr-img" src="{{ url_for('static', filename='KrCode pix Paulo.jpg') }}" alt="QR Code PIX R$ 50,00">
-                <p style="font-size: 0.85rem; color: #ccc; margin-bottom: 8px;">Recebedor: <strong>PAULO DUARTE</strong> | Chave: <strong>(41) 99756-5882</strong></p>
+                <p style="font-size: 0.85rem; color: #ccc; margin-bottom: 8px;">Recebedor: <strong>PAULO DUARTE</strong> | Chave: <strong>41997565882</strong></p>
                 <button type="button" class="btn-copy" onclick="copiarPix()">📋 Copiar Código PIX (Copia e Cola)</button>
-                <a class="btn-whats" target="_blank" href="https://wa.me/{{ whatsapp_noel }}?text={{ ('Olá Papai Noel! Acabei de reservar o horário de ' + reserva.data_br + ' às ' + reserva.horario + ' em nome de ' + reserva.responsavel + '. Segue o comprovante do PIX de R$ 50,00:') | urlencode }}">📲 Enviar Comprovante no WhatsApp</a>
+                <a class="btn-whats" target="_blank" href="https://wa.me{{ whatsapp_noel }}?text={{ ('Olá Papai Noel! Acabei de reservar o horário de ' + reserva.data_br + ' às ' + reserva.horario + ' em nome de ' + reserva.responsavel + '. Segue o comprovante do PIX de R$ 50,00:') | urlencode }}">📲 Enviar Comprovante no WhatsApp</a>
                 <p style="margin-top: 16px;"><a href="/" style="color: var(--gold); font-size: 0.9rem;">← Fazer outro agendamento</a></p>
             </div>
         {% else %}
@@ -125,14 +131,47 @@
                     <label for="observacoes">10. Observações (Opcional)</label>
                     <textarea id="observacoes" name="observacoes" rows="2" placeholder="Ex: Vai levar presente para o Noel entregar?"></textarea>
                 </div>
-                <button type="submit" class="btn-submit">Reservar Horário • R$ 50,00</button>
+
+                         <div class="form-group">
+                    <label>11. Como prefere concluir sua reserva? *</label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="forma_reserva" value="formulario" checked onclick="alternarOpcaoReserva()">
+                            <span>Sim, reservar pelo formulário</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="forma_reserva" value="whatsapp" onclick="alternarOpcaoReserva()">
+                            <span>Não, reservar via WhatsApp</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div id="box-pix-direto" class="pix-box" style="display: none; margin-top: 16px; margin-bottom: 16px;">
+                    <h2 style="font-size: 1.2rem;">📲 Reserva Direta pelo WhatsApp</h2>
+                    <p style="font-size: 0.95rem; margin-bottom: 12px;">
+                        Para garantir sua vaga direto pelo WhatsApp, faça o Pix de <strong>R$ 50,00</strong> e envie o comprovante com seus dados:
+                    </p>
+                    <div class="resumo-reserva" style="text-align: center;">
+                        <p style="font-size: 0.9rem; color: #ccc;">Chave Pix (Celular):</p>
+                        <p style="font-size: 1.25rem; font-weight: 800; color: var(--gold); letter-spacing: 1px;">41997565882</p>
+                        <p style="font-size: 0.85rem; color: #ccc; margin-top: 4px;">Recebedor: <strong>PAULO DUARTE</strong></p>
+                    </div>
+                    <button type="button" class="btn-copy" onclick="copiarChaveCelular()">📋 Copiar Chave Pix (41997565882)</button>
+                    <button type="button" class="btn-whats" style="width: 100%; border: none; cursor: pointer;" onclick="enviarParaWhatsApp()">
+                        📲 Enviar Dados e Comprovante no WhatsApp
+                    </button>
+                </div>
+
+                <button type="submit" id="btn-enviar-reserva" class="btn-submit">Reservar Horário • R$ 50,00</button>
             </form>
         {% endif %}
     </div>
     <div class="footer">Recanto do Papai Noel • Bairro Uberaba • Curitiba - PR<br>Apoio de Mídia: BackstageTV.com.br/projetos</div>
 </div>
+
 <script>
     const codigoPix = "{{ pix_copia_cola }}";
+
     async function carregarHorarios() {
         const dataSelecionada = document.getElementById("data").value;
         const selectHorario = document.getElementById("horario");
@@ -155,8 +194,44 @@
             });
         } catch (e) { selectHorario.innerHTML = '<option value="">Erro ao carregar horários</option>'; }
     }
+
     function copiarPix() {
-        navigator.clipboard.writeText(codigoPix).then(() => { alert("Código PIX copiado! Agora abra o app do seu banco e escolha 'PIX Copia e Cola'."); });
+        navigator.clipboard.writeText(codigoPix).then(() => {
+            alert("Código PIX copiado! Agora abra o app do seu banco e escolha 'PIX Copia e Cola'.");
+        });
+    }
+
+    function copiarChaveCelular() {
+        navigator.clipboard.writeText("41997565882").then(() => {
+            alert("Chave Pix 41997565882 copiada com sucesso!");
+        });
+    }
+
+    function alternarOpcaoReserva() {
+        const opcaoWhats = document.querySelector('input[name="forma_reserva"][value="whatsapp"]').checked;
+        const boxPixDireto = document.getElementById("box-pix-direto");
+        const btnEnviar = document.getElementById("btn-enviar-reserva");
+
+        if (opcaoWhats) {
+            boxPixDireto.style.display = "block";
+            btnEnviar.style.display = "none";
+        } else {
+            boxPixDireto.style.display = "none";
+            btnEnviar.style.display = "block";
+        }
+    }
+
+    function enviarParaWhatsApp() {
+        const nome = document.getElementById("responsavel").value || "Não informado";
+        const dataSelect = document.getElementById("data");
+        const dataTexto = dataSelect.options[dataSelect.selectedIndex] ? dataSelect.options[dataSelect.selectedIndex].text : "A definir";
+        const horario = document.getElementById("horario").value || "A definir";
+        const criancas = document.getElementById("numero_criancas").value;
+        const adultos = document.getElementById("numero_adultos").value;
+
+        const mensagem = `Olá Papai Noel! Gostaria de reservar pelo WhatsApp:\n*Responsável:* ${nome}\n*Data:* ${dataTexto}\n*Horário:* ${horario}\n*Família:* ${criancas} criança(s) e ${adultos}\n\nSegue o comprovante do PIX de R$ 50,00:`;
+       const url = ["https:/", "wa.me", "5541997565882?text="].join("/") + encodeURIComponent(mensagem);
+        window.open(url, "_blank");
     }
 </script>
 </body>
